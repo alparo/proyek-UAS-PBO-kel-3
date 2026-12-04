@@ -80,15 +80,27 @@ public class RiwayatTransaksiFrame extends JPanel implements Refreshable {
             Transaksi t = milik.get(i);
             if (t.getStatus() != Transaksi.Status.BERHASIL) continue;
             Event e = DataEvent.getInstance().cari(t.getDetail().get(0).getEventId());
-            Tema.Kartu k = new Tema.Kartu(new GridLayout(0, 1, 0, 5));
-            k.add(Tema.label("E-TICKET · BERHASIL", new Font("SansSerif", Font.BOLD, 11), Tema.TEAL));
-            k.add(Tema.label(e == null ? "-" : e.getNama(), new Font("SansSerif", Font.BOLD, 15), Tema.INK));
-            k.add(Tema.muted(e == null ? "-" : Tema.tanggal(e.getTanggal())));
-            k.add(Tema.muted(e == null ? "-" : "⌖ " + e.getLokasi()));
-            k.add(Tema.label(namaKategori(t) + " · " + t.getJumlahTiket() + " tiket", Tema.FONT_BOLD, Tema.INK));
-            k.add(Tema.label("Kursi: " + daftarKursi(t), Tema.FONT, Tema.INK));
-            k.add(Tema.label(Tema.rupiah(t.getTotal()), Tema.FONT_H2, Tema.PINK));
-            k.add(Tema.muted("Kode tiket: " + t.getKode()));
+            Tema.Kartu k = new Tema.Kartu(new BorderLayout(0, 10));
+            if (e != null) k.add(new PosterPanel(e, 190, null), BorderLayout.NORTH);
+            JPanel info = new JPanel(new GridLayout(0, 1, 0, 4));
+            info.setOpaque(false);
+            info.add(Tema.label("E-TICKET · BERHASIL", new Font("SansSerif", Font.BOLD, 11), Tema.TEAL));
+            info.add(Tema.label("<html><div style='width:230px'>" + (e == null ? "-" : e.getNama()) + "</div></html>",
+                    new Font("SansSerif", Font.BOLD, 15), Tema.INK));
+            info.add(Tema.muted(e == null ? "-" : Tema.rentang(e) + " · " + Tema.jam(e.getTanggal())));
+            info.add(Tema.muted(e == null ? "-" : "⌖ " + e.getLokasi()));
+            info.add(Tema.label(namaKategori(t) + " · " + t.getJumlahTiket() + " tiket", Tema.FONT_BOLD, Tema.INK));
+            info.add(Tema.label("Kursi: " + daftarKursi(t), Tema.FONT, Tema.INK));
+            info.add(Tema.label(Tema.rupiah(t.getTotal()), Tema.FONT_H2, Tema.PINK));
+            info.add(Tema.muted("Kode tiket: " + t.getKode()));
+            k.add(info, BorderLayout.CENTER);
+            JButton btnTiket = Tema.utama("Lihat E-Ticket & QR");
+            final Transaksi trx = t;
+            btnTiket.addActionListener(ev -> ETicket.tampilkan(this, trx, false));
+            JPanel aksi = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+            aksi.setOpaque(false);
+            aksi.add(btnTiket);
+            k.add(aksi, BorderLayout.SOUTH);
             grid.add(k);
             n++;
         }

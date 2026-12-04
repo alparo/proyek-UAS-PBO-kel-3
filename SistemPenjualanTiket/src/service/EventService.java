@@ -23,17 +23,33 @@ public class EventService {
     }
 
     public Event tambah(String nama, LocalDateTime tanggal, String lokasi, String deskripsi, Event.Status status) {
+        return tambah(nama, tanggal, lokasi, deskripsi, status, null, Event.Label.LATEST);
+    }
+
+    public void ubah(Event e, String nama, LocalDateTime tanggal, String lokasi, String deskripsi, Event.Status status) {
+        ubah(e, nama, tanggal, lokasi, deskripsi, status, e.getPoster(), e.getLabel());
+    }
+
+    public Event tambah(String nama, LocalDateTime tanggal, String lokasi, String deskripsi, Event.Status status,
+                        String poster, Event.Label label) {
         validasi(nama, tanggal, lokasi);
-        Event e = new Event(dataEvent.idBerikutnya(), nama.trim(), tanggal, lokasi.trim(), deskripsi.trim(), status);
+        Event e = new Event(dataEvent.idBerikutnya(), nama.trim(), tanggal, lokasi.trim(), deskripsi.trim(), status)
+                .tampilan(kosongJadiNull(poster), null, label, null);
         dao.tambah(e);          // simpan ke database dulu; kalau gagal, memori tidak berubah
         dataEvent.tambah(e);
         return e;
     }
 
-    public void ubah(Event e, String nama, LocalDateTime tanggal, String lokasi, String deskripsi, Event.Status status) {
+    private static String kosongJadiNull(String s) { return s == null || s.trim().isEmpty() ? null : s.trim(); }
+
+    public void ubah(Event e, String nama, LocalDateTime tanggal, String lokasi, String deskripsi, Event.Status status,
+                     String poster, Event.Label label) {
         validasi(nama, tanggal, lokasi);
-        Event salinan = new Event(e.getId(), nama.trim(), tanggal, lokasi.trim(), deskripsi.trim(), status);
+        Event salinan = new Event(e.getId(), nama.trim(), tanggal, lokasi.trim(), deskripsi.trim(), status)
+                .tampilan(kosongJadiNull(poster), e.getSpotlight(), label, e.getTanggalSelesai());
         dao.ubah(salinan);
+        e.setPoster(salinan.getPoster());
+        e.setLabel(salinan.getLabel());
         e.setNama(salinan.getNama());
         e.setTanggal(tanggal);
         e.setLokasi(salinan.getLokasi());
@@ -43,7 +59,8 @@ public class EventService {
 
     public void toggleStatus(Event e) {
         Event.Status baru = e.isAktif() ? Event.Status.NONAKTIF : Event.Status.AKTIF;
-        Event salinan = new Event(e.getId(), e.getNama(), e.getTanggal(), e.getLokasi(), e.getDeskripsi(), baru);
+        Event salinan = new Event(e.getId(), e.getNama(), e.getTanggal(), e.getLokasi(), e.getDeskripsi(), baru)
+                .tampilan(e.getPoster(), e.getSpotlight(), e.getLabel(), e.getTanggalSelesai());
         dao.ubah(salinan);
         e.setStatus(baru);
     }

@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Main",
+      "request": "launch",
+      "mainClass": "Main",
+      "projectName": "SistemPenjualanTiket_22c65383"
+    },
+    {
+      "type": "java",
+      "name": "Jalankan KonserKu",
+      "request": "launch",
+      "mainClass": "Main",
+      "projectName": "SistemPenjualanTiket"
+    }
+  ]
+}

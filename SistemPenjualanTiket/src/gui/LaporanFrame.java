@@ -56,7 +56,7 @@ public class LaporanFrame extends JPanel implements Refreshable {
             JProgressBar bar = new JProgressBar(0, 1000);
             bar.setValue(total == 0 ? 0 : (int) (en.getValue() / total * 1000));
             bar.setForeground(Tema.TEAL);
-            bar.setBackground(new Color(0xEDF0F5));
+            bar.setBackground(new Color(0x00FF00));
             bar.setBorderPainted(false);
             bar.setPreferredSize(new Dimension(100, 9));
             baris.add(judul, BorderLayout.NORTH);
